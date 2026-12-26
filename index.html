@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dhun – music studio in your browser</title>
+<meta name="description" content="Dhun is a free digital audio workstation that runs in the browser: record audio, play a MIDI keyboard, load SoundFonts and web plugins, mix, and export songs.">
+<meta name="theme-color" content="#212a30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('dhun.settings')||'{}').theme||'dark'}catch(e){}</script>
+</head>
+<body>
+<div id="app" class="app" data-view="tracks">
+  <header id="top" class="top"></header>
+  <main class="work">
+    <aside id="library" class="library" aria-label="Library"></aside>
+    <section class="arrange-w" aria-label="Arrangement"><div id="tools" class="tools"></div><div id="stage" class="stage" data-main="arrange"><div id="arrange" class="arrange"></div><div id="session" class="session"></div></div></section>
+  </main>
+  <section id="dock" class="dock" aria-label="Editors">
+    <div id="dock-grip" class="dock-grip" role="separator" aria-orientation="horizontal" aria-label="Resize panel" tabindex="0"></div>
+    <nav id="dock-tabs" class="dock-tabs"></nav>
+    <div class="dock-b"><div id="p-editor" class="pane editor"></div><div id="p-beat" class="pane"></div><div id="p-mixer" class="pane"></div><div id="p-devices" class="pane"></div><div id="p-keys" class="pane keys"></div></div>
+  </section>
+  <nav id="phone-nav" class="phone-nav" aria-label="Views"></nav>
+</div>
+<div id="drop" class="drop" hidden><div>Drop to import</div></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<noscript>Dhun needs JavaScript to run.</noscript>
+<script type="module" src="js/dhun.js"></script>
+<script nomodule>document.body.innerHTML='<p style="font:18px sans-serif;padding:2em">This browser is too old for Dhun. Please update it, or use a current version of Chrome, Edge, Firefox or Safari.</p>'</script>
+<script>if(location.protocol==='file:')document.body.innerHTML='<p style="font:18px/1.5 sans-serif;padding:2em;max-width:40em">Dhun cannot run by opening this file directly, because browsers block audio modules on file:// pages. Put the folder on GitHub Pages, or start a small local server in it (see README.md).</p>'</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+/* Dhun service worker: offline app shell, and real URLs for uploaded plugin packages. */
+const SHELL = 'dhun-shell-v5', PLUG = 'dhun-plugins', SOUNDS = 'dhun-sounds';
+const FILES = ["./", "index.html", "manifest.webmanifest", "js/dhun.js", "js/worklets/dsp-worker.js", "js/worklets/mp3-worker.js", "js/worklets/opus-worker.js", "js/worklets/processors.js", "css/app.css", "vendor/fflate.js", "vendor/lamejs.iife.js", "vendor/opus-decoder.min.js", "vendor/wam-host.js", "fonts/barlow-latin-400-normal.woff2", "fonts/barlow-latin-500-normal.woff2", "fonts/barlow-latin-600-normal.woff2", "fonts/barlow-semi-condensed-latin-500-normal.woff2", "fonts/barlow-semi-condensed-latin-600-normal.woff2", "fonts/dm-mono-latin-500-normal.woff2", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg"];
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(SHELL).then((c) => Promise.allSettled(FILES.map((f) => c.add(f))))); }); // whole app available offline after the first visit
+self.addEventListener('activate', (e) => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('dhun-shell-') && k !== SHELL) await caches.delete(k); await self.clients.claim(); })()));
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(self.registration.scope)) return;
+  if (u.href.startsWith(self.registration.scope + '__plugin/')) { e.respondWith((async () => (await (await caches.open(PLUG)).match(u.href.split(/[?#]/)[0])) || new Response('Not in plugin package', { status: 404 }))()); return; }
+  if (u.href.startsWith(self.registration.scope + 'sounds/')) { // recorded instruments: kept on the device after the first use
+    e.respondWith((async () => { let c = null; try { c = await caches.open(SOUNDS); const m = await c.match(e.request.url); if (m) return m; } catch (x) { /* storage off */ } const r = await fetch(e.request.url); if (c && r.status === 200) { const k = r.clone(); e.waitUntil((async () => { try { for (const q of await c.keys()) if (q.url.split('?')[0] === e.request.url.split('?')[0]) await c.delete(q); await c.put(e.request.url, k); } catch (x) { /* full */ } })()); } return r; })()); return;
+  }
+  e.respondWith((async () => { const c = await caches.open(SHELL); try { const r = await fetch(e.request); if (r.ok && r.status === 200) c.put(e.request, r.clone()).catch(() => {}); return r; } catch (x) { const m = await c.match(e.request, { ignoreSearch: true }); if (m) return m; throw x; } })()); // network first, so a new upload to GitHub shows up at once
+});
